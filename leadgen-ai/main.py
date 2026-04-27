@@ -6,6 +6,7 @@ Provides command-line interface for running the pipeline.
 import sys
 import logging
 from pathlib import Path
+from datetime import datetime
 
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -48,6 +49,11 @@ def _get_analyzer():
 def _get_scorer():
     from audit.lead_scorer import LeadScorer
     return LeadScorer
+
+
+def _get_real_estate_scraper(strategy: str = 'auto'):
+    from scraper.real_estate_v2 import RealEstateV2Scraper
+    return RealEstateV2Scraper(strategy=strategy)
 
 
 def test_scraper():
@@ -231,6 +237,51 @@ def preview_outreach(lead_id: int):
         logger.error(f"Could not generate preview for lead {lead_id}")
 
 
+def run_real_estate_scrape(input_csv: str, listings_csv: str, errors_csv: str, domain_column: str = None, max_workers: int = 8, strategy: str = 'auto'):
+    """Run the CSV-driven real-estate scraper and write both required outputs."""
+    started_at = datetime.now()
+    run_log_path = Config.LOGS_DIR / f"real_estate_scrape_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+    run_handler = logging.FileHandler(run_log_path)
+    run_handler.setLevel(logging.INFO)
+    run_handler.setFormatter(logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s'))
+
+    root_logger = logging.getLogger()
+    root_logger.addHandler(run_handler)
+    logger.info("=" * 80)
+    logger.info("REAL ESTATE SCRAPER V2 RUN")
+    logger.info("=" * 80)
+    logger.info(f"Start time:        {started_at.strftime('%Y-%m-%d %H:%M:%S')}")
+    logger.info(f"Input CSV:         {input_csv}")
+    logger.info(f"Listings CSV:      {listings_csv}")
+    logger.info(f"Errors CSV:        {errors_csv}")
+    logger.info(f"Strategy:          {strategy}")
+    logger.info(f"Worker count:      {max_workers}")
+    logger.info("Modules:           patterns + playwright fallback")
+    logger.info("Complexity:        O(D x P) where D = domains and P = capped candidate pages per site")
+    logger.info(f"Detailed scrape log: {run_log_path}")
+    logger.info("=" * 80)
+
+    scraper = _get_real_estate_scraper(strategy=strategy)
+    try:
+        summary = scraper.scrape_domains_csv(
+            input_csv=input_csv,
+            listings_csv=listings_csv,
+            errors_csv=errors_csv,
+            domain_column=domain_column,
+            max_workers=max_workers,
+            strategy=strategy,
+        )
+        logger.info(f"Listings CSV: {listings_csv}")
+        logger.info(f"Error CSV:    {errors_csv}")
+        logger.info(f"Summary:      {summary}")
+        logger.info(f"Elapsed:      {(datetime.now() - started_at).total_seconds():.1f}s")
+        logger.info(f"Run log saved to: {run_log_path}")
+        return summary
+    finally:
+        root_logger.removeHandler(run_handler)
+        run_handler.close()
+
+
 def main():
     """Main CLI entry point."""
     logger.info("\n" + "="*60)
@@ -240,15 +291,15 @@ def main():
     # Check if .env file exists
     env_file = Path(__file__).parent / 'config' / '.env'
     if not env_file.exists():
-        logger.warning("⚠️  No .env file found!")
+        logger.warning("No .env file found.")
         logger.info("Creating .env from template...")
         
         example_file = Path(__file__).parent / 'config' / '.env.example'
         if example_file.exists():
             import shutil
             shutil.copy(example_file, env_file)
-            logger.info(f"✓ Created {env_file}")
-            logger.info("⚠️  Please edit config/.env with your API keys before running!")
+            logger.info(f"Created {env_file}")
+            logger.info("Please edit config/.env with your API keys before running.")
             return
     
     # Parse command
@@ -277,6 +328,44 @@ def main():
             scraper = HotfrogScraper()
             leads = scraper.scrape(limit=limit, location=location, category=category)
             save_leads_to_db(leads)
+
+        elif command == 'scrape-real-estate':
+            if len(sys.argv) < 5:
+                logger.error("Usage: python main.py scrape-real-estate <input_csv> <listings_csv> <errors_csv> [--domain-column name] [--max-workers n] [--engine auto|patterns|playwright]")
+                return
+
+            input_csv = sys.argv[2]
+            listings_csv = sys.argv[3]
+            errors_csv = sys.argv[4]
+
+            domain_column = None
+            max_workers = 8
+            strategy = 'auto'
+            i = 5
+            while i < len(sys.argv):
+                flag = sys.argv[i].lstrip('-').lower()
+                if flag == 'domain-column' and i + 1 < len(sys.argv):
+                    domain_column = sys.argv[i + 1]
+                    i += 2
+                    continue
+                if flag == 'max-workers' and i + 1 < len(sys.argv):
+                    max_workers = int(sys.argv[i + 1])
+                    i += 2
+                    continue
+                if flag in ('engine', 'strategy') and i + 1 < len(sys.argv):
+                    strategy = sys.argv[i + 1].lower()
+                    i += 2
+                    continue
+                i += 1
+
+            run_real_estate_scrape(
+                input_csv=input_csv,
+                listings_csv=listings_csv,
+                errors_csv=errors_csv,
+                domain_column=domain_column,
+                max_workers=max_workers,
+                strategy=strategy,
+            )
         
         elif command == 'stats':
             show_stats()
@@ -443,6 +532,9 @@ Usage: python main.py <command> [options]
 ── Data Collection ──
   test-scraper              Generate 5 sample leads for testing
   scrape [limit] [loc] [cat]  Scrape leads from Hotfrog
+    scrape-real-estate <input_csv> <listings_csv> <errors_csv>
+                                Scrape real-estate domains and write listings/errors CSVs
+                                Add --engine auto|patterns|playwright to choose the module
   add-lead "Name" "URL" [--email X --phone X --industry X --location X]
                             Manually add a single lead
   import-csv <file.csv>     Bulk-import leads from a CSV file
@@ -480,6 +572,8 @@ Examples:
   python main.py score               # Score all audited leads
   python main.py generate 3          # Generate 3 outreach emails
   python main.py run-all 5 5         # Full pipeline (5 audits, 5 emails)
+    python main.py scrape-real-estate domains.csv listings.csv errors.csv
+    python main.py scrape-real-estate domains.csv listings.csv errors.csv --engine auto
   python main.py preview 1           # Preview outreach for lead #1
   python main.py export              # Export results to CSV
   python main.py send 5              # Send 5 pending emails
