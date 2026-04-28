@@ -14,6 +14,14 @@ I built this because I was tired of sending generic cold emails that nobody repl
 
 The whole thing runs from the command line. No web UI, no fluff — just `python main.py run-all` and let it work.
 
+There is also a real-estate scraping flow now. Point it at a domain CSV and it will write the listings and error CSVs automatically.
+
+If you want a window instead of the terminal, there is a Tkinter version too:
+
+```bash
+python main_gui.py
+```
+
 ## Getting started
 
 You'll need Python 3.10+ and a couple of free API keys.
@@ -62,6 +70,17 @@ python main.py stats
 
 You should see leads get audited, scored, and emails generated. If Gemini's quota is up, the fallback template kicks in — it still does a solid job.
 
+If you want to try the real-estate scraper, use:
+
+```bash
+python main.py scrape-real-estate Client/Test_case_realestate_scraping_50.csv
+```
+
+By default, it writes these files:
+
+- `output/real_estate_listings.csv`
+- `output/real_estate_errors.csv`
+
 ## All the commands
 
 Here's every command the CLI supports. They're grouped by what stage of the pipeline they touch.
@@ -106,9 +125,19 @@ python main.py send 5            # send up to 5 pending outreach emails
 python main.py send-one 12       # send one specific outreach by its ID
 ```
 
+## Desktop GUI
+
+If you prefer clicking buttons instead of typing commands, start the Tkinter app with:
+
+```bash
+python main_gui.py
+```
+
+It gives you the same real-estate scraper in a simple window, with default output paths already filled in.
+
 ## Project layout
 
-```
+```text
 leadgen-ai/
 ├── main.py              — CLI entry point, every command starts here
 ├── config/
@@ -121,7 +150,9 @@ leadgen-ai/
 ├── outreach/            — email sending via SMTP
 ├── database/            — SQLAlchemy models and repository layer
 ├── utils/               — CSV importer and helpers
+├── main_gui.py          — Tkinter launcher for the real-estate scraper
 ├── data/                — SQLite database + cached audit data + HTML reports
+├── output/              — real-estate scraper CSV output
 ├── exports/             — CSV exports go here
 └── logs/                — application logs
 ```

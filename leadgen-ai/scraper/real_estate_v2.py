@@ -183,13 +183,17 @@ class RealEstateV2Scraper(BaseScraper):
     def scrape_domains_csv(
         self,
         input_csv: str,
-        listings_csv: str,
-        errors_csv: str,
+        listings_csv: Optional[str] = None,
+        errors_csv: Optional[str] = None,
         domain_column: Optional[str] = None,
         max_workers: int = 8,
         strategy: str = "auto",
     ) -> Dict[str, int]:
         """Process a domain CSV and write listings + error logs."""
+
+        output_dir = Path(__file__).resolve().parent.parent / "output"
+        listings_csv = listings_csv or str(output_dir / "real_estate_listings.csv")
+        errors_csv = errors_csv or str(output_dir / "real_estate_errors.csv")
 
         self.strategy = (strategy or self.strategy or "auto").lower()
 

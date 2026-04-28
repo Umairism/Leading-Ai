@@ -56,6 +56,7 @@ class Config:
     LOGS_DIR = BASE_DIR / 'logs'
     DATA_DIR = BASE_DIR / 'data'
     EXPORTS_DIR = BASE_DIR / 'exports'
+    OUTPUT_DIR = BASE_DIR / 'output'
     
     # Target Industries
     TARGET_INDUSTRIES = [
@@ -95,3 +96,4 @@ class Config:
         cls.LOGS_DIR.mkdir(parents=True, exist_ok=True)
         cls.DATA_DIR.mkdir(parents=True, exist_ok=True)
         cls.EXPORTS_DIR.mkdir(parents=True, exist_ok=True)
+        cls.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

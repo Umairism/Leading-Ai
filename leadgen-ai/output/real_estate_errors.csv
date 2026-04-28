@@ -1,0 +1,38 @@
+domain,status,reason
+beausejour-immobilier.fr,site_not_reachable,"HTTPSConnectionPool(host='beausejour-immobilier.fr', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain"
+beausejour-immobilier.fr,site_not_reachable,"HTTPSConnectionPool(host='beausejour-immobilier.fr', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain"
+stephaneplazaimmobilier.com,blocked_403,http_403
+capwestresidence.fr,no_listings_found,no_candidate_listing_urls_discovered
+zelidom.fr,dynamic_js_required,homepage_requires_client_side_rendering
+igor-immobilier.com,blocked_403,blocked at https://igor-immobilier.com/vente/324-villepot/maison/3154-belle-longere-au-charme-rustique
+igor-immobilier.com,blocked_403,blocked at https://igor-immobilier.com/vente/1-derval/maison/3280-maison-familiale-a-deux-pas-du-centre-de-derval
+igor-immobilier.com,blocked_403,blocked at https://igor-immobilier.com/vente/7-guemene-penfao/maison/3305-maison-a-renover-guemene-penfao
+igor-immobilier.com,blocked_403,blocked at https://igor-immobilier.com/vente/1-derval/maison/3310-a-vendre-maison-en-pierre-avec-piscine-dependances-et-terrain-constructible-et-divisible-prestige
+igor-immobilier.com,blocked_403,blocked at https://igor-immobilier.com/vente/23-nozay/maison/3330-nozay-centre-ville
+igor-immobilier.com,blocked_403,blocked at https://igor-immobilier.com/vente/81-chateaubriant/maison/3332-maison-ou-gites
+zelidom.fr,dynamic_js_required,homepage_requires_client_side_rendering
+agencedeneuville.com,blocked_403,http_403
+agencegrossi.com,no_listings_found,no_listing_patterns_found
+carmen-immobilier.com,site_not_reachable,timeout
+carmen-immobilier.com,site_not_reachable,timeout
+erapontdelarc.com,site_not_reachable,"HTTPSConnectionPool(host='erapontdelarc.com', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl."
+well-estate.fr,site_not_reachable,"HTTPSConnectionPool(host='well-estate.fr', port=443): Max retries exceeded with url: / (Caused by NewConnectionError(""HTTPSConnection(host='well-estate.fr', port=443): Failed to establish a new connection: [WinError 10061] No connection could be made"
+wretmanestate.com,site_not_reachable,"HTTPSConnectionPool(host='wretmanestate.com', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, ""[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'wr"
+mg-immobilier.com,no_listings_found,no_listing_patterns_found
+erafrance.com,dynamic_js_required,homepage_requires_client_side_rendering
+immoso.fr,blocked_403,anti_bot_or_access_block
+2m-immo.com,blocked_403,blocked at https://www.2m-immo.com/vente/399-salins/maison/2183-exceptionnel-rentabilite-a-10-50
+2m-immo.com,blocked_403,blocked at https://www.2m-immo.com/vente/1-melun/maison/2176-quartier-gare-maison-ancienne-7-pieces
+2m-immo.com,blocked_403,blocked at https://www.2m-immo.com/vente/1-melun/maison/2277-a-vendre-quartier-gare-de-melun
+2m-immo.com,blocked_403,blocked at https://www.2m-immo.com/vente/299-st-mery/maison/2330-a-vendre-saint-mery
+2m-immo.com,blocked_403,blocked at https://www.2m-immo.com/vente/142-livry-sur-seine/maison/2338-maison-livry-sur-seine-5-piece-s
+2m-immo.com,blocked_403,blocked at https://www.2m-immo.com/vente/1-melun/appartement/2361-appartement-d-exception-t5-de-150-m-centre-ville-de-melun
+2m-immo.com,blocked_403,blocked at https://www.2m-immo.com/vente/298-rubelles/maison/2368-a-vendre-maison-familiale
+lgo-immobilier.fr,blocked_403,anti_bot_or_access_block
+agencemathieu.fr,blocked_403,blocked at https://agencemathieu.fr/784-grand-appartement-en-vente-dernier-etage-au-pradet.html
+agencemathieu.fr,blocked_403,blocked at https://www.agencemathieu.fr/784-grand-appartement-en-vente-dernier-etage-au-pradet.html
+agencemathieu.fr,blocked_403,blocked at https://agencemathieu.fr/commerces/a-vendre/1
+grisel-immobilier.fr,blocked_403,anti_bot_or_access_block
+tit-immobilier.com,blocked_403,anti_bot_or_access_block
+carmen-immobilier.com,site_not_reachable,timeout
+jeminstalleici.com,no_listings_found,no_candidate_listing_urls_discovered

@@ -56,6 +56,14 @@ def _get_real_estate_scraper(strategy: str = 'auto'):
     return RealEstateV2Scraper(strategy=strategy)
 
 
+def _default_real_estate_output_paths() -> tuple[str, str]:
+    output_dir = Config.OUTPUT_DIR
+    return (
+        str(output_dir / 'real_estate_listings.csv'),
+        str(output_dir / 'real_estate_errors.csv'),
+    )
+
+
 def test_scraper():
     """Test the scraper functionality."""
     logger.info("=== Testing Lead Generation (Sample Data) ===")
@@ -237,9 +245,14 @@ def preview_outreach(lead_id: int):
         logger.error(f"Could not generate preview for lead {lead_id}")
 
 
-def run_real_estate_scrape(input_csv: str, listings_csv: str, errors_csv: str, domain_column: str = None, max_workers: int = 8, strategy: str = 'auto'):
+def run_real_estate_scrape(input_csv: str, listings_csv: str = None, errors_csv: str = None, domain_column: str = None, max_workers: int = 8, strategy: str = 'auto'):
     """Run the CSV-driven real-estate scraper and write both required outputs."""
     started_at = datetime.now()
+    if not listings_csv or not errors_csv:
+        default_listings_csv, default_errors_csv = _default_real_estate_output_paths()
+        listings_csv = listings_csv or default_listings_csv
+        errors_csv = errors_csv or default_errors_csv
+
     run_log_path = Config.LOGS_DIR / f"real_estate_scrape_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
     run_handler = logging.FileHandler(run_log_path)
     run_handler.setLevel(logging.INFO)
@@ -330,18 +343,19 @@ def main():
             save_leads_to_db(leads)
 
         elif command == 'scrape-real-estate':
-            if len(sys.argv) < 5:
-                logger.error("Usage: python main.py scrape-real-estate <input_csv> <listings_csv> <errors_csv> [--domain-column name] [--max-workers n] [--engine auto|patterns|playwright]")
+            if len(sys.argv) < 3:
+                logger.error("Usage: python main.py scrape-real-estate <input_csv> [listings_csv] [errors_csv] [--domain-column name] [--max-workers n] [--engine auto|patterns|playwright]")
                 return
 
             input_csv = sys.argv[2]
-            listings_csv = sys.argv[3]
-            errors_csv = sys.argv[4]
+            listings_csv = None
+            errors_csv = None
 
             domain_column = None
             max_workers = 8
             strategy = 'auto'
-            i = 5
+            positional_paths: list[str] = []
+            i = 3
             while i < len(sys.argv):
                 flag = sys.argv[i].lstrip('-').lower()
                 if flag == 'domain-column' and i + 1 < len(sys.argv):
@@ -356,7 +370,14 @@ def main():
                     strategy = sys.argv[i + 1].lower()
                     i += 2
                     continue
+                if not sys.argv[i].startswith('--'):
+                    positional_paths.append(sys.argv[i])
                 i += 1
+
+            if positional_paths:
+                listings_csv = positional_paths[0]
+            if len(positional_paths) > 1:
+                errors_csv = positional_paths[1]
 
             run_real_estate_scrape(
                 input_csv=input_csv,

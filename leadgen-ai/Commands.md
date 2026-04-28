@@ -6,6 +6,42 @@ All commands are run from the `leadgen-ai/` directory.
 python main.py <command> [options]
 ```
 
+## Desktop GUI
+
+If you want a windowed version of the real-estate scraper, run:
+
+```bash
+python main_gui.py
+```
+
+That opens a simple Tkinter app with the input file, output paths, engine choice, and worker count already visible.
+
+## Real Estate Scraping
+
+This flow takes a CSV of agency domains, visits each site, extracts listings, and writes two result files for you.
+
+Run it like this:
+
+```bash
+python main.py scrape-real-estate Client/Test_case_realestate_scraping_50.csv
+```
+
+If you want custom filenames, pass them after the input CSV:
+
+```bash
+python main.py scrape-real-estate Client/Test_case_realestate_scraping_50.csv output/listings.csv output/errors.csv --max-workers 4 --engine auto
+```
+
+If you skip the output paths, the scraper writes to `output/real_estate_listings.csv` and `output/real_estate_errors.csv`.
+
+Optional flags:
+
+- `--domain-column` to point at a specific CSV column
+- `--max-workers` to control concurrency
+- `--engine auto|patterns|playwright` to choose the extraction path
+
+The scraper is built to reuse logic across similar sites instead of hand-tuning one domain at a time.
+
 ---
 
 ## Lead Ingestion
